@@ -242,4 +242,4 @@ ModelManifest.xml
 .fake/
 
 # MSbuild properties file
-Directory.Build.Props
+# Directory.Build.Props
