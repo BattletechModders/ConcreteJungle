@@ -13,7 +13,7 @@ namespace ConcreteJungle.Patches
 
         static void Postfix(PilotableActorRepresentation __instance, VisibilityLevel newLevel)
         {
-            Mod.Log.Trace?.Write("PAR:OPVC entered.");
+            Mod.Log.Trace?.Log("PAR:OPVC entered.");
 
             AbstractActor parentActor = __instance.parentActor;
             if (ModState.AmbushTurretGUIDtoBuilding.Keys.Contains(parentActor.GUID))
@@ -36,7 +36,7 @@ namespace ConcreteJungle.Patches
         {
             if (__instance != null && __instance.parentCombatant != null && ModState.AmbushBuildingGUIDToTurrets.Keys.Contains(__instance.parentCombatant.GUID))
             {
-                Mod.Log.Debug?.Write($"Building {CombatantUtils.Label(__instance.parentCombatant)} contains a trap, marking it as hostile.");
+                Mod.Log.Debug?.Log($"Building {CombatantUtils.Label(__instance.parentCombatant)} contains a trap, marking it as hostile.");
 
                 MechEdgeSelection edgeHighlight = __instance.edgeHighlight;
                 edgeHighlight.SetTeam(3);

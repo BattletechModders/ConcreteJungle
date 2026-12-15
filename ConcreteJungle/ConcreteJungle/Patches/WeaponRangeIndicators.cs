@@ -15,7 +15,7 @@ namespace ConcreteJungle.Patches
         {
             if (targetedActor != null && !useMultiFire && targetedActor is BattleTech.Building targetedBuilding)
             {
-                Mod.Log.Trace?.Write("Drawing line for building-as-target.");
+                Mod.Log.Trace?.Log("Drawing line for building-as-target.");
                 // Replicate WeaponRangeIndicators.ShowLineToTarget, because it only supports AbstractActors
                 __instance.DrawLine(position, rotation, true, selectedActor, targetedActor, false, false, isMelee);
 

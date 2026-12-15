@@ -8,11 +8,11 @@ namespace ConcreteJungle.Helper
         public static void LoadAmbushResources(CombatGameState combat)
         {
             // Load the necessary turret defs
-            Mod.Log.Info?.Write($"== BEGIN load request for all possible ambush spawns");
+            Mod.Log.Info?.Log($"== BEGIN load request for all possible ambush spawns");
             LoadRequest asyncSpawnReq = combat.DataManager.CreateLoadRequest(
                 delegate (LoadRequest loadRequest) { OnLoadComplete(combat); }, false
                 );
-            Mod.Log.Info?.Write($" -- Pre-load counts => weaponDefs: {combat.DataManager.WeaponDefs.Count}  " +
+            Mod.Log.Info?.Log($" -- Pre-load counts => weaponDefs: {combat.DataManager.WeaponDefs.Count}  " +
                 $"pilotDefs: {combat.DataManager.PilotDefs.Count}  mechDefs: {combat.DataManager.MechDefs.Count}" +
                 $"turretDefs: {combat.DataManager.TurretDefs.Count}  vehicleDefs: {combat.DataManager.VehicleDefs.Count}");
 
@@ -49,27 +49,27 @@ namespace ConcreteJungle.Helper
             // Add the filtered requests to the async load
             foreach (string defId in turretsToLoad)
             {
-                Mod.Log.Info?.Write($"  - TurretDefId: {defId}");
+                Mod.Log.Info?.Log($"  - TurretDefId: {defId}");
                 asyncSpawnReq.AddBlindLoadRequest(BattleTechResourceType.TurretDef, defId, new bool?(false));
             }
             foreach (string defId in pilotsToLoad)
             {
-                Mod.Log.Info?.Write($"  - PilotDefId: {defId}");
+                Mod.Log.Info?.Log($"  - PilotDefId: {defId}");
                 asyncSpawnReq.AddBlindLoadRequest(BattleTechResourceType.PilotDef, defId, new bool?(false));
             }
             foreach (string defId in battleArmorToLoad)
             {
-                Mod.Log.Info?.Write($"  - MechDefId: {defId}");
+                Mod.Log.Info?.Log($"  - MechDefId: {defId}");
                 asyncSpawnReq.AddBlindLoadRequest(BattleTechResourceType.MechDef, defId, new bool?(false));
             }
             foreach (string defId in mechToLoad)
             {
-                Mod.Log.Info?.Write($"  - MechDefId: {defId}");
+                Mod.Log.Info?.Log($"  - MechDefId: {defId}");
                 asyncSpawnReq.AddBlindLoadRequest(BattleTechResourceType.MechDef, defId, new bool?(false));
             }
             foreach (string defId in vehiclesToLoad)
             {
-                Mod.Log.Info?.Write($"  - VehicleDefId: {defId}");
+                Mod.Log.Info?.Log($"  - VehicleDefId: {defId}");
                 asyncSpawnReq.AddBlindLoadRequest(BattleTechResourceType.VehicleDef, defId, new bool?(false));
             }
 
@@ -79,8 +79,8 @@ namespace ConcreteJungle.Helper
 
         private static void OnLoadComplete(CombatGameState combat)
         {
-            Mod.Log.Info?.Write($"== END load request for all possible ambush spawns");
-            Mod.Log.Info?.Write($" -- Post-load counts => weaponDefs: {combat.DataManager.WeaponDefs.Count}  " +
+            Mod.Log.Info?.Log($"== END load request for all possible ambush spawns");
+            Mod.Log.Info?.Log($" -- Post-load counts => weaponDefs: {combat.DataManager.WeaponDefs.Count}  " +
                 $"pilotDefs: {combat.DataManager.PilotDefs.Count}  mechDefs: {combat.DataManager.MechDefs.Count}" +
                 $"turretDefs: {combat.DataManager.TurretDefs.Count}  vehicleDefs: {combat.DataManager.VehicleDefs.Count}");
         }

@@ -21,7 +21,7 @@ namespace ConcreteJungle.Patches
 
             if (__instance.ActivelyShownCombatant is BattleTech.Building building && ModState.AmbushBuildingGUIDToTurrets.ContainsKey(building.GUID))
             {
-                Mod.Log.Trace?.Write($"TargetingHUD target {CombatantUtils.Label(__instance.ActivelyShownCombatant)} is trapped enemy building");
+                Mod.Log.Trace?.Log($"TargetingHUD target {CombatantUtils.Label(__instance.ActivelyShownCombatant)} is trapped enemy building");
 
                 // Replicate RefreshWeaponList here as it expects an AbstractActor
                 Turret turret = ModState.AmbushBuildingGUIDToTurrets[building.GUID];

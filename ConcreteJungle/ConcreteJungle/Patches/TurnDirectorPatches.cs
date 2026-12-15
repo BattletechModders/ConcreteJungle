@@ -16,7 +16,7 @@ namespace ConcreteJungle.Patches
 
             if (!ModState.ProcessAmbushes) 
             {
-                Mod.Log.Info?.Write("Ambushes disabled by configuration, skipping.");
+                Mod.Log.Info?.Log("Ambushes disabled by configuration, skipping.");
                 return;
             }
 
@@ -24,7 +24,7 @@ namespace ConcreteJungle.Patches
                 __instance.CurrentRound >= Mod.Config.Ambush.EnableOnRound &&
                 ModState.PotentialAmbushOrigins.Count != 0)
             {
-                Mod.Log.Info?.Write("Incremented active turn actor, checking buildings.");
+                Mod.Log.Info?.Log("Incremented active turn actor, checking buildings.");
                 // Re-Filter the candidates to try to catch buildings that were marked contract objectives
                 CandidateBuildingsHelper.FilterOnTurnActorIncrement(__instance.Combat);
 
@@ -34,7 +34,7 @@ namespace ConcreteJungle.Patches
                 {
                     // For the given origin, find how many potential buildings there are.
                     List<BattleTech.Building> originCandidates = CandidateBuildingsHelper.ClosestCandidatesToPosition(origin, Mod.Config.Ambush.SearchRadius);
-                    Mod.Log.Debug?.Write($" Found {originCandidates.Count} candidate buildings for originPos: {origin}");
+                    Mod.Log.Debug?.Log($" Found {originCandidates.Count} candidate buildings for originPos: {origin}");
                     ambushSites.Add(origin, originCandidates);
                 }
                 ModState.PotentialAmbushOrigins.Clear(); // reset potential origins for next round
@@ -47,32 +47,32 @@ namespace ConcreteJungle.Patches
                     int threshold = (int)Math.Ceiling(ModState.CurrentAmbushChance * 100f);
                     if (roll <= threshold)
                     {
-                        Mod.Log.Info?.Write($" Roll: {roll} is under current threshold: {threshold}, enabling possible ambush");
+                        Mod.Log.Info?.Log($" Roll: {roll} is under current threshold: {threshold}, enabling possible ambush");
                         wasAmbushed = true;
                     }
                     else
                     {
                         ModState.CurrentAmbushChance += Mod.Config.Ambush.ChancePerActor;
-                        Mod.Log.Info?.Write($" Roll: {roll} was over threshold: {threshold}, increasing ambush chance to: {ModState.CurrentAmbushChance} for next position.");
+                        Mod.Log.Info?.Log($" Roll: {roll} was over threshold: {threshold}, increasing ambush chance to: {ModState.CurrentAmbushChance} for next position.");
                     }
                 }
 
                 if (wasAmbushed)
                 {
                     // Sort the ambushSites by number of buildings to maximize ambush success
-                    Mod.Log.Debug?.Write("Sorting sites by potential buildings.");
+                    Mod.Log.Debug?.Log("Sorting sites by potential buildings.");
                     List<KeyValuePair<Vector3, List<BattleTech.Building>>> sortedSites = ambushSites.ToList();
                     sortedSites.Sort((x, y) => x.Value.Count.CompareTo(y.Value.Count));
 
                     Vector3 ambushOrigin = sortedSites[0].Key;
-                    Mod.Log.Debug?.Write($"Spawning an ambush at position: {ambushOrigin}");
+                    Mod.Log.Debug?.Log($"Spawning an ambush at position: {ambushOrigin}");
 
                     // Randomly determine an ambush type by weight
                     List<AmbushType> shuffledTypes = new List<AmbushType>();
                     shuffledTypes.AddRange(Mod.Config.Ambush.AmbushTypes);
                     shuffledTypes.Shuffle<AmbushType>();
                     AmbushType ambushType = shuffledTypes[0];
-                    Mod.Log.Info?.Write($"Ambush type of: {ambushType} will be applied at position: {ambushOrigin}");
+                    Mod.Log.Info?.Log($"Ambush type of: {ambushType} will be applied at position: {ambushOrigin}");
 
                     switch (ambushType)
                     {
@@ -92,7 +92,7 @@ namespace ConcreteJungle.Patches
                             SpawnAmbushHelper.SpawnAmbush(ambushOrigin, AmbushType.Vehicle);
                             break;
                         default:
-                            Mod.Log.Error?.Write($"UNKNOWN AMBUSH TYPE: {ambushType} - CANNOT PROCEED!");
+                            Mod.Log.Error?.Log($"UNKNOWN AMBUSH TYPE: {ambushType} - CANNOT PROCEED!");
                             break;
 
                     }
@@ -115,31 +115,31 @@ namespace ConcreteJungle.Patches
     {
         public static void Postfix(TurnDirector __instance, MessageCenterMessage message)
         {
-            Mod.Log.Trace?.Write("TD:OICC - entered.");
+            Mod.Log.Trace?.Log("TD:OICC - entered.");
 
             ModState.ProcessAmbushes = ModState.Combat.ActiveContract.ContractBiome == Biome.BIOMESKIN.urbanHighTech;
             if (!ModState.ProcessAmbushes)
             {
-                Mod.Log.Info?.Write($"Contract has non-urban biome ({ModState.Combat.ActiveContract.ContractBiome}). Skipping processing.");
+                Mod.Log.Info?.Log($"Contract has non-urban biome ({ModState.Combat.ActiveContract.ContractBiome}). Skipping processing.");
                 ModState.ProcessAmbushes = false;
                 return;
             }
-            Mod.Log.Info?.Write($"Contract has Urban High Tech biome, enabling mod features.");
+            Mod.Log.Info?.Log($"Contract has Urban High Tech biome, enabling mod features.");
 
             // Check contract exclusions
             foreach (string overrrideId in Mod.Config.Ambush.BlacklistedContracts)
             {
                 if (overrrideId.Equals(ModState.Combat.ActiveContract.Override.ID, StringComparison.InvariantCultureIgnoreCase))
                 {
-                    Mod.Log.Info?.Write($"Contract with override ID '{overrrideId}' is excluded, skipping processing.");
+                    Mod.Log.Info?.Log($"Contract with override ID '{overrrideId}' is excluded, skipping processing.");
                     ModState.ProcessAmbushes = false;
                     return;
                 }
             }
-            Mod.Log.Info?.Write($"Contract with override ID: {ModState.Combat.ActiveContract.Override.ID} is not blacklisted, enabling ambushes.");
+            Mod.Log.Info?.Log($"Contract with override ID: {ModState.Combat.ActiveContract.Override.ID} is not blacklisted, enabling ambushes.");
 
             ModState.ContractDifficulty = ModState.Combat.ActiveContract.Override.finalDifficulty;
-            Mod.Log.Info?.Write($"Using contractOverride finalDifficulty of: {ModState.ContractDifficulty}");
+            Mod.Log.Info?.Log($"Using contractOverride finalDifficulty of: {ModState.ContractDifficulty}");
 
             foreach (Team team in ModState.Combat.Teams)
             {
@@ -147,21 +147,21 @@ namespace ConcreteJungle.Patches
                 else if (team.GUID == TeamDefinition.TargetsAllyTeamDefinitionGuid) ModState.TargetAllyTeam = team;
                 else if (team.GUID == TeamDefinition.HostileToAllTeamDefinitionGuid) ModState.HostileToAllTeam = team;
             }
-            Mod.Log.Info?.Write($"" +
+            Mod.Log.Info?.Log($"" +
                 $"TargetTeam identified as: {ModState.TargetTeam?.DisplayName}  " +
                 $"TargetAllyTeam identified as: {ModState.TargetAllyTeam?.DisplayName}  " +
                 $"HostileToAllTeam identified as: {ModState.HostileToAllTeam?.DisplayName}.");
 
             // TODO: Make this much more powerful and varied.
             ModState.AmbushTeam = ModState.TargetTeam;
-            Mod.Log.Info?.Write($"Using team: {ModState.AmbushTeam.DisplayName} as Ambush team.");
+            Mod.Log.Info?.Log($"Using team: {ModState.AmbushTeam.DisplayName} as Ambush team.");
 
             // Check faction exclusions
             foreach (FactionValue faction in Mod.Config.Ambush.BlacklistedFactions)
             {
                 if (ModState.AmbushTeam.factionValue.Equals(faction))
                 {
-                    Mod.Log.Info?.Write($"Ambushing team has blacklisted factionId: {faction.FactionDefID}, skipping ambush processing.");
+                    Mod.Log.Info?.Log($"Ambushing team has blacklisted factionId: {faction.FactionDefID}, skipping ambush processing.");
                     ModState.ProcessAmbushes = false;
                     return;
                 }
@@ -174,7 +174,7 @@ namespace ConcreteJungle.Patches
             if (!haveAmbushes)
             {
                 ModState.ProcessAmbushes = false;
-                Mod.Log.Warn?.Write("Incorrect filter configuration - disabling ambushes!");
+                Mod.Log.Warning?.Log("Incorrect filter configuration - disabling ambushes!");
                 return;
             }
 
@@ -185,18 +185,18 @@ namespace ConcreteJungle.Patches
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e, "Failed to load ambush resources due to exception!");
+                Mod.Log.Error?.Log("Failed to load ambush resources due to exception!", e);
                 ModState.ProcessAmbushes = false;
             }
 
             // Find candidate buildings
             CandidateBuildingsHelper.DoInitialFilter(__instance.Combat);
-            Mod.Log.Info?.Write($"Contract initially has: {ModState.CandidateBuildings.Count} candidate buildings");
+            Mod.Log.Info?.Log($"Contract initially has: {ModState.CandidateBuildings.Count} candidate buildings");
 
             // Devestate buildings
             DevestationHelper.DevestateBuildings();
 
-            Mod.Log.Info?.Write($"After devestation, map has {ModState.CandidateBuildings.Count} candidate buildings.");
+            Mod.Log.Info?.Log($"After devestation, map has {ModState.CandidateBuildings.Count} candidate buildings.");
         }
 
         static private bool FilterAmbushes()
@@ -205,14 +205,14 @@ namespace ConcreteJungle.Patches
             Func<AmbushDef, bool> filterByDifficulty = x => x.MinDifficulty <= ModState.ContractDifficulty && x.MaxDifficulty >= ModState.ContractDifficulty;
 
 
-            Mod.Log.Info?.Write($"Filtering ambushes for contract difficulty: {ModState.ContractDifficulty}");
+            Mod.Log.Info?.Log($"Filtering ambushes for contract difficulty: {ModState.ContractDifficulty}");
             List<ExplosionAmbushDef> filteredExpAmbushes = Mod.Config.ExplosionAmbush.Ambushes
                 .Where(x => filterByDifficulty(x))
                 .ToList();
             if (filteredExpAmbushes.Count != 1)
             {
-                Mod.Log.Error?.Write("Mod is misconfigured! Ambush defs cannot have overlapping or missing difficulty ranges!  Disabling mod.");
-                Mod.Log.Error?.Write("  Error in ExplosionAmbush.Ambushes.SpawnPool!");
+                Mod.Log.Error?.Log("Mod is misconfigured! Ambush defs cannot have overlapping or missing difficulty ranges!  Disabling mod.");
+                Mod.Log.Error?.Log("  Error in ExplosionAmbush.Ambushes.SpawnPool!");
                 success = false;
             }
             else
@@ -225,8 +225,8 @@ namespace ConcreteJungle.Patches
                 .ToList();
             if (filteredInfantryAmbushes.Count != 1)
             {
-                Mod.Log.Error?.Write("Mod is misconfigured! Ambush defs cannot have overlapping or missing difficulty ranges!  Disabling mod.");
-                Mod.Log.Error?.Write("  Error in InfantryAmbushes.Ambushes.SpawnPool!");
+                Mod.Log.Error?.Log("Mod is misconfigured! Ambush defs cannot have overlapping or missing difficulty ranges!  Disabling mod.");
+                Mod.Log.Error?.Log("  Error in InfantryAmbushes.Ambushes.SpawnPool!");
                 success = false;
             }
             else
@@ -239,8 +239,8 @@ namespace ConcreteJungle.Patches
                 .ToList();
             if (filteredBattleArmorAmbushes.Count != 1)
             {
-                Mod.Log.Error?.Write("Mod is misconfigured! Ambush defs cannot have overlapping or missing difficulty ranges!  Disabling mod.");
-                Mod.Log.Error?.Write("  Error in BattleArmorAmbush.Ambushes.SpawnPool!");
+                Mod.Log.Error?.Log("Mod is misconfigured! Ambush defs cannot have overlapping or missing difficulty ranges!  Disabling mod.");
+                Mod.Log.Error?.Log("  Error in BattleArmorAmbush.Ambushes.SpawnPool!");
                 success = false;
             }
             else
@@ -253,8 +253,8 @@ namespace ConcreteJungle.Patches
                 .ToList();
             if (filteredMechAmbushes.Count != 1)
             {
-                Mod.Log.Error?.Write("Mod is misconfigured! Ambush defs cannot have overlapping or missing difficulty ranges!  Disabling mod.");
-                Mod.Log.Error?.Write("  Error in MechAmbush.Ambushes.SpawnPool!");
+                Mod.Log.Error?.Log("Mod is misconfigured! Ambush defs cannot have overlapping or missing difficulty ranges!  Disabling mod.");
+                Mod.Log.Error?.Log("  Error in MechAmbush.Ambushes.SpawnPool!");
                 success = false;
             }
             else
@@ -267,8 +267,8 @@ namespace ConcreteJungle.Patches
                 .ToList();
             if (filteredVehicleAmbushes.Count != 1)
             {
-                Mod.Log.Error?.Write("Mod is misconfigured! Ambush defs cannot have overlapping or missing difficulty ranges!  Disabling mod.");
-                Mod.Log.Error?.Write("  Error in VehicleAmbush.Ambushes.SpawnPool!");
+                Mod.Log.Error?.Log("Mod is misconfigured! Ambush defs cannot have overlapping or missing difficulty ranges!  Disabling mod.");
+                Mod.Log.Error?.Log("  Error in VehicleAmbush.Ambushes.SpawnPool!");
                 success = false;
             }
             else

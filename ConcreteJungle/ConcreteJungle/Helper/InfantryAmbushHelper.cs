@@ -13,7 +13,7 @@ namespace ConcreteJungle.Helper
             if (!Mod.Config.InfantryAmbush.Enabled) return;
 
             int infantrySpawns = Mod.Random.Next(ModState.InfantryAmbushDefForContract.MinSpawns, ModState.InfantryAmbushDefForContract.MaxSpawns);
-            Mod.Log.Debug?.Write($"Spawning up to {infantrySpawns} infantry spawns as part of this ambush.");
+            Mod.Log.Debug?.Log($"Spawning up to {infantrySpawns} infantry spawns as part of this ambush.");
 
             // Create a new lance in the target team
             Lance ambushLance = TeamHelper.CreateAmbushLance(ModState.AmbushTeam);
@@ -22,7 +22,7 @@ namespace ConcreteJungle.Helper
             List<BattleTech.Building> candidates = CandidateBuildingsHelper.ClosestCandidatesToPosition(ambushOrigin, Mod.Config.Ambush.SearchRadius);
             if (candidates.Count < ModState.InfantryAmbushDefForContract.MinSpawns)
             {
-                Mod.Log.Debug?.Write($"Insufficient candidate buildings to spawn an infantry ambush. Skipping.");
+                Mod.Log.Debug?.Log($"Insufficient candidate buildings to spawn an infantry ambush. Skipping.");
                 return;
             }
 
@@ -41,7 +41,7 @@ namespace ConcreteJungle.Helper
 
                 spawnedActors.Add(ambushTurret);
                 spawnBuildings.Add(spawnBuildingShell);
-                Mod.Log.Info?.Write($"Spawned turret: {ambushTurret.DisplayName} in building: {spawnBuildingShell.DisplayName}");
+                Mod.Log.Info?.Log($"Spawned turret: {ambushTurret.DisplayName} in building: {spawnBuildingShell.DisplayName}");
             }
 
             // Remove any buildings that are part of this ambush from candidates
@@ -62,7 +62,7 @@ namespace ConcreteJungle.Helper
                 }
             }
 
-            Mod.Log.Info?.Write($"Adding InfantryAmbushSequence for {spawnedActors.Count} actors.");
+            Mod.Log.Info?.Log($"Adding InfantryAmbushSequence for {spawnedActors.Count} actors.");
             try
             {
                 InfantryAmbushSequence ambushSequence =
@@ -71,7 +71,7 @@ namespace ConcreteJungle.Helper
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e, "Failed to create AES sequence due to error!");
+                Mod.Log.Error?.Log("Failed to create AES sequence due to error!", e);
             }
         }
 
@@ -83,17 +83,17 @@ namespace ConcreteJungle.Helper
             shuffledSpawns.AddRange(ModState.InfantryAmbushDefForContract.SpawnPool);
             if (shuffledSpawns.Count < 1)
             {
-                Mod.Log.Warn?.Write($"Spawn counts were less than 1, aborting spawn!");
+                Mod.Log.Warning?.Log($"Spawn counts were less than 1, aborting spawn!");
                 return null;
             }
 
             shuffledSpawns.Shuffle();
-            Mod.Log.Info?.Write($"Shuffling {shuffledSpawns.Count} defs for this contract.");
+            Mod.Log.Info?.Log($"Shuffling {shuffledSpawns.Count} defs for this contract.");
             TurretAndPilotDef ambushDef = shuffledSpawns[0];
 
             PilotDef pilotDef = ModState.Combat.DataManager.PilotDefs.Get(ambushDef.PilotDefId);
             TurretDef turretDef = ModState.Combat.DataManager.TurretDefs.GetOrCreate(ambushDef.TurretDefId);
-            Mod.Log.Info?.Write($"Loading TuretDef with pilotDef: {pilotDef} turretDef: {turretDef}");
+            Mod.Log.Info?.Log($"Loading TuretDef with pilotDef: {pilotDef} turretDef: {turretDef}");
             turretDef.Refresh();
 
             // determine a position somewhere up the building's axis
@@ -108,12 +108,12 @@ namespace ConcreteJungle.Helper
             float terrainHeight = ModState.Combat.MapMetaData.GetLerpedHeightAt(building.CurrentPosition, true);
             float heightDelta = (buildingHeight - terrainHeight) * 0.7f;
             float adjustedY = terrainHeight + heightDelta;
-            Mod.Log.Debug?.Write($"At building position, terrain height is: {terrainHeight} while buildingHeight is: {buildingHeight}. " +
+            Mod.Log.Debug?.Log($"At building position, terrain height is: {terrainHeight} while buildingHeight is: {buildingHeight}. " +
                 $" Calculated 70% of building height + terrain as {adjustedY}.");
 
             Vector3 newPosition = building.GameRep.transform.position;
             newPosition.y = adjustedY;
-            Mod.Log.Debug?.Write($"Changing transform position from: {building.GameRep.transform.position} to {newPosition}");
+            Mod.Log.Debug?.Log($"Changing transform position from: {building.GameRep.transform.position} to {newPosition}");
 
             /// Rotate to face the ambush origin
             Vector3 spawnDirection = Vector3.RotateTowards(building.CurrentRotation.eulerAngles, ambushOrigin, 1f, 0f);
@@ -124,15 +124,15 @@ namespace ConcreteJungle.Helper
             turret.Init(newPosition, spawnRotation.eulerAngles.y, true);
             turret.InitGameRep(null);
 
-            if (turret == null) Mod.Log.Error?.Write($"Failed to spawn turretDefId: {ambushDef.TurretDefId} + pilotDefId: {ambushDef.PilotDefId} !");
+            if (turret == null) Mod.Log.Error?.Log($"Failed to spawn turretDefId: {ambushDef.TurretDefId} + pilotDefId: {ambushDef.PilotDefId} !");
 
-            Mod.Log.Debug?.Write($" Spawned trap turret, adding to team.");
+            Mod.Log.Debug?.Log($" Spawned trap turret, adding to team.");
             team.AddUnit(turret);
             turret.AddToTeam(team);
             turret.AddToLance(ambushLance);
 
             turret.BehaviorTree = BehaviorTreeFactory.MakeBehaviorTree(ModState.Combat.BattleTechGame, turret, BehaviorTreeIDEnum.CoreAITree);
-            Mod.Log.Debug?.Write("Updated turret behaviorTree");
+            Mod.Log.Debug?.Log("Updated turret behaviorTree");
 
             ModState.AmbushBuildingGUIDToTurrets.Add(building.GUID, turret);
             ModState.AmbushTurretGUIDtoBuilding.Add(turret.GUID, building);
@@ -145,7 +145,7 @@ namespace ConcreteJungle.Helper
 
             // Increase the building's health to the current value + turret structure
             float combinedStructure = (float)Math.Ceiling(building.CurrentStructure + turret.GetCurrentStructure(BuildingLocation.Structure));
-            Mod.Log.Debug?.Write($"Setting ambush structure to: {combinedStructure} = building.currentStructure: {building.CurrentStructure} + " +
+            Mod.Log.Debug?.Log($"Setting ambush structure to: {combinedStructure} = building.currentStructure: {building.CurrentStructure} + " +
                 $"turret.currentStructure: {turret.GetCurrentStructure(BuildingLocation.Structure)}");
             building.StatCollection.Set<float>("Structure", combinedStructure);
 

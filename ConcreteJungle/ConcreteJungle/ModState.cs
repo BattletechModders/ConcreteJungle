@@ -7,10 +7,9 @@ namespace ConcreteJungle
 
     public static class ModState
     {
-
         // -- General spawn state        
-        public static List<BattleTech.Building> CandidateBuildings = new List<BattleTech.Building>();
-        public static List<DataloadResourcePair> LoadedResources = new List<DataloadResourcePair>();
+        public static List<BattleTech.Building> CandidateBuildings = [];
+        public static List<DataloadResourcePair> LoadedResources = [];
 
         // -- Teams we can use for spawning OpFors
         public static Team TargetTeam = null;
@@ -19,16 +18,16 @@ namespace ConcreteJungle
         public static Team AmbushTeam = null;
 
         // -- Infantry Ambush state
-        public static Dictionary<string, Turret> AmbushBuildingGUIDToTurrets = new Dictionary<string, Turret>();
-        public static Dictionary<string, BattleTech.Building> AmbushTurretGUIDtoBuilding = new Dictionary<string, BattleTech.Building>();
+        public static Dictionary<string, Turret> AmbushBuildingGUIDToTurrets = [];
+        public static Dictionary<string, BattleTech.Building> AmbushTurretGUIDtoBuilding = [];
         public static Turret CurrentTurretForLOF = null;
         public static Turret CurrentTurretForLOS = null;
         public static string KillingLinkedUnitsSource = null;
 
         // -- General ambush state
         public static int Ambushes = 0;
-        public static HashSet<Vector3> AmbushOrigins = new HashSet<Vector3>();
-        public static HashSet<Vector3> PotentialAmbushOrigins = new HashSet<Vector3>();
+        public static HashSet<Vector3> AmbushOrigins = [];
+        public static HashSet<Vector3> PotentialAmbushOrigins = [];
         public static float CurrentAmbushChance = Mod.Config.Ambush.BaseChance;
         public static Lance CurrentSpawningLance = null;
 

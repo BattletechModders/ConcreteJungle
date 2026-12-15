@@ -100,22 +100,6 @@ namespace ConcreteJungle
 
     }
 
-    public class QuipsConfig
-    {
-        public List<string> ExplosiveAmbush = new List<string>()
-            {
-                "Watch your step",
-            };
 
-        public List<string> InfantryAmbush = new List<string>() {
-                "Wrong neighborhood, fucko.",
-            };
-
-        public List<string> SpawnAmbush = new List<string>()
-            {
-                "Charge!",
-            };
-
-    }
 
 }

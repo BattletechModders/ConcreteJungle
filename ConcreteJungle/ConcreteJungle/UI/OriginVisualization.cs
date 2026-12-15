@@ -23,7 +23,7 @@ namespace MonsterMashup.UI
 
         public OriginVisualization(Vector3 origin)
         {
-            Mod.Log.Info?.Write($"Creating footprint visualization for origin: {origin}");
+            Mod.Log.Info?.Log($"Creating footprint visualization for origin: {origin}");
 
             string goName = $"CG_Ambush_Origin={origin}";
             TopLevelGO = new GameObject(goName);
@@ -45,7 +45,7 @@ namespace MonsterMashup.UI
                 }
                 catch (Exception e)
                 {
-                    Mod.Log.Warn?.Write(e, "Failed to create hex point!");
+                    Mod.Log.Warning?.Log("Failed to create hex point!", e);
                 }
             }
         }

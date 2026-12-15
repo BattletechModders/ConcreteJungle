@@ -45,7 +45,7 @@ namespace ConcreteJungle.Sequence
         {
             base.OnAdded();
             this.SetState(SpawnAmbushSequenceState.Collapsing);
-            Mod.Log.Debug?.Write($"Starting new SpawnAmbushSequence in state: {this.state}");
+            Mod.Log.Debug?.Log($"Starting new SpawnAmbushSequence in state: {this.state}");
         }
 
         public override void OnUpdate()
@@ -100,7 +100,7 @@ namespace ConcreteJungle.Sequence
 
         private void CreateOriginVisuals()
         {
-            Mod.Log.Debug?.Write($"Creating origin visualization at vector: {this.AmbushPosition}");
+            Mod.Log.Debug?.Log($"Creating origin visualization at vector: {this.AmbushPosition}");
             this.OriginVisualization = new OriginVisualization(this.AmbushPosition);
             this.OriginVisualization.Init();
             this.OriginVisualization.Show();
@@ -111,7 +111,7 @@ namespace ConcreteJungle.Sequence
             // Attempt to solve the underground issues
             foreach ((AbstractActor actor, Vector3 spawnPos, Quaternion spawnRot) t in this.AttackingActors)
             {
-                Mod.Log.Debug?.Write($"Aligning spawn position to nearest hex for actor: {t.actor.DistinctId()}");
+                Mod.Log.Debug?.Log($"Aligning spawn position to nearest hex for actor: {t.actor.DistinctId()}");
                 Vector3 hexPosition = Combat.HexGrid.GetClosestPointOnGrid(t.spawnPos);
                 RaycastHit[] array = Physics.RaycastAll(hexPosition + SnapToTerrain.aboveTerrainOffset, Vector3.down, SnapToTerrain.terrainDistance * 2f);
                 Vector3? vector = null;
@@ -130,14 +130,14 @@ namespace ConcreteJungle.Sequence
                 hexPosition.y = Combat.MapMetaData.GetLerpedHeightAt(hexPosition);
 
                 t.actor.TeleportActor(hexPosition);
-                Mod.Log.Debug?.Write($"  Teleported actor to position: {hexPosition}");
+                Mod.Log.Debug?.Log($"  Teleported actor to position: {hexPosition}");
 
                 //t.actor.CurrentRotation.SetLookRotation(targetDir, Vector3.up);
                 t.actor.GameRep.transform.LookAt(this.AmbushPosition);
                 t.actor.CurrentRotation = t.actor.GameRep.transform.localRotation;
                 t.actor.OnPositionUpdate(t.actor.CurrentPosition, t.actor.CurrentRotation, -1, updateDesignMask: true, null);
 
-                Mod.Log.Debug?.Write($"  Set rotation {t.actor.CurrentRotation} to face position {this.AmbushPosition}");
+                Mod.Log.Debug?.Log($"  Set rotation {t.actor.CurrentRotation} to face position {this.AmbushPosition}");
 
                 t.actor.GameRep.FadeIn(1f);
             }
@@ -145,7 +145,7 @@ namespace ConcreteJungle.Sequence
 
         private void CollapseNextBuilding()
         {
-            Mod.Log.Debug?.Write($"Collapsing ambush buildings: {this.BuildingsToCollapse.Count}");
+            Mod.Log.Debug?.Log($"Collapsing ambush buildings: {this.BuildingsToCollapse.Count}");
             this.timeSinceLastCollapse += Time.deltaTime;
             if (this.timeSinceLastCollapse > this.timeBetweenBuildingCollapses)
             {
@@ -153,7 +153,7 @@ namespace ConcreteJungle.Sequence
                 {
                     BattleTech.Building toCollapse = this.BuildingsToCollapse.First();
 
-                    Mod.Log.Debug?.Write($"Collapsing ambush building: {CombatantUtils.Label(toCollapse)}");
+                    Mod.Log.Debug?.Log($"Collapsing ambush building: {CombatantUtils.Label(toCollapse)}");
                     toCollapse.FlagForDeath("Ambush Collapse", DeathMethod.Unknown, DamageType.Artillery, 0, -1, "0", false);
                     toCollapse.HandleDeath("0");
 
@@ -173,7 +173,7 @@ namespace ConcreteJungle.Sequence
                 {
                     AbstractActor actor = this.AttackingActors.First().actor;
                     this.AttackingActors.RemoveAt(0);
-                    Mod.Log.Info?.Write($"Ambush attack from actor: {actor.DistinctId()}");
+                    Mod.Log.Info?.Log($"Ambush attack from actor: {actor.DistinctId()}");
 
                     // Find the closest target
                     ICombatant closestTarget = AllTargets[0];
@@ -187,7 +187,7 @@ namespace ConcreteJungle.Sequence
                     }
 
                     float currentRange = (closestTarget.CurrentPosition - actor.CurrentPosition).magnitude;
-                    Mod.Log.Info?.Write($" -- ambush attack targets closest actor: {closestTarget.DistinctId()} at distance: {currentRange}");
+                    Mod.Log.Info?.Log($" -- ambush attack targets closest actor: {closestTarget.DistinctId()} at distance: {currentRange}");
 
                     List<Weapon> selectedWeapons = new List<Weapon>();
                     foreach (Weapon weapon in actor.Weapons)
@@ -195,7 +195,7 @@ namespace ConcreteJungle.Sequence
                         if (weapon.CanFire && weapon.MinRange < currentRange)
                         {
                             selectedWeapons.Add(weapon);
-                            Mod.Log.Info?.Write($" -- ambush weapon: {weapon.UIName}");
+                            Mod.Log.Info?.Log($" -- ambush weapon: {weapon.UIName}");
                         }
                     }
 
@@ -216,19 +216,19 @@ namespace ConcreteJungle.Sequence
             switch (newState)
             {
                 case SpawnAmbushSequenceState.Collapsing:
-                    Mod.Log.Debug?.Write("Destroying ambush buildings");
+                    Mod.Log.Debug?.Log("Destroying ambush buildings");
                     return;
                 case SpawnAmbushSequenceState.Taunting:
-                    Mod.Log.Debug?.Write("Playing taunt for player");
+                    Mod.Log.Debug?.Log("Playing taunt for player");
                     break;
                 case SpawnAmbushSequenceState.Spawning:
-                    Mod.Log.Debug?.Write("Creating attacking units");
+                    Mod.Log.Debug?.Log("Creating attacking units");
                     break;
                 case SpawnAmbushSequenceState.Attacking:
-                    Mod.Log.Debug?.Write("Actors are attacking targets");
+                    Mod.Log.Debug?.Log("Actors are attacking targets");
                     break;
                 case SpawnAmbushSequenceState.Finished:
-                    Mod.Log.Debug?.Write("Finished with SpawnAmbushSequence");
+                    Mod.Log.Debug?.Log("Finished with SpawnAmbushSequence");
                     base.ClearCamera();
                     return;
                 default:
@@ -241,12 +241,12 @@ namespace ConcreteJungle.Sequence
         {
             if (!hasTaunted)
             {
-                Mod.Log.Debug?.Write("Taunting player.");
+                Mod.Log.Debug?.Log("Taunting player.");
                 // Create a quip
                 Guid g = Guid.NewGuid();
                 Team t = this.AttackingActors.First().actor.team;
                 QuipHelper.PlayQuip(ModState.Combat, g.ToString(), t,
-                    "Vehicle Ambush", Mod.Config.Quips.SpawnAmbush, this.timeToTaunt * 3f);
+                    "Vehicle Ambush", Mod.LocalizedText.Quips.SpawnAmbush, this.timeToTaunt * 3f);
                 hasTaunted = true;
             }
         }

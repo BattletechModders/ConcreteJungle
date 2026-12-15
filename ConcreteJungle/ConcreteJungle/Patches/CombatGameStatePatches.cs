@@ -8,7 +8,7 @@ namespace ConcreteJungle.Patches
     {
         static void Postfix(CombatGameState __instance)
         {
-            Mod.Log.Trace?.Write("CGS:_I - entered.");
+            Mod.Log.Trace?.Log("CGS:_I - entered.");
 
             // Re-initialize everything to give us a clean slate.
             ModState.Reset();
@@ -25,7 +25,7 @@ namespace ConcreteJungle.Patches
     {
         static void Postfix(CombatGameState __instance)
         {
-            Mod.Log.Trace?.Write("CGS:OCGD - entered.");
+            Mod.Log.Trace?.Log("CGS:OCGD - entered.");
 
             // Remove any trap turrets for salvage
 
@@ -35,7 +35,7 @@ namespace ConcreteJungle.Patches
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e, "Failed to unload ambush resources due to exception!");
+                Mod.Log.Error?.Log("Failed to unload ambush resources due to exception!", e);
                 ModState.ProcessAmbushes = false;
             }
 

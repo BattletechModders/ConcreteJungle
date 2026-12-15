@@ -13,20 +13,20 @@ namespace ConcreteJungle.Helper
 
             // Determine the number of blasts that will occurs
             int numBlasts = Mod.Random.Next(ModState.ExplosionAmbushDefForContract.MinSpawns, ModState.ExplosionAmbushDefForContract.MaxSpawns);
-            Mod.Log.Info?.Write($"Explosion ambush will apply {numBlasts} blasts.");
+            Mod.Log.Info?.Log($"Explosion ambush will apply {numBlasts} blasts.");
 
             // Determine the positions for the blasts
             Vector3 originHex = ModState.Combat.HexGrid.GetClosestPointOnGrid(originPos);
             List<Vector3> blastPositions = new List<Vector3> { originHex };
             List<Vector3> adjacentHexes = ModState.Combat.HexGrid.GetGridPointsAroundPointWithinRadius(originPos, 2);
-            Mod.Log.Debug?.Write($"Found origin hex: {originHex} with {adjacentHexes.Count} adjacent hexes within {2} hexes");
+            Mod.Log.Debug?.Log($"Found origin hex: {originHex} with {adjacentHexes.Count} adjacent hexes within {2} hexes");
             for (int i = 0; i < numBlasts - 1; i++)
             {
                 if (adjacentHexes.Count == 0) break;
 
                 int randIdx = Mod.Random.Next(0, adjacentHexes.Count);
                 Vector3 newHexPos = adjacentHexes[randIdx];
-                Mod.Log.Debug?.Write($" Adding additional blast position: {newHexPos}");
+                Mod.Log.Debug?.Log($" Adding additional blast position: {newHexPos}");
 
                 EncounterLayerData encounterLayerData = ModState.Combat.EncounterLayerData;
                 Point cellPoint = new Point(
@@ -34,7 +34,7 @@ namespace ConcreteJungle.Helper
                     ModState.Combat.MapMetaData.GetZIndex(newHexPos.z));
                 MapEncounterLayerDataCell melDataCell =
                     encounterLayerData.mapEncounterLayerDataCells[cellPoint.Z, cellPoint.X];
-                Mod.Log.Debug?.Write($" TerrainCell cached height: {melDataCell.relatedTerrainCell.cachedHeight}");
+                Mod.Log.Debug?.Log($" TerrainCell cached height: {melDataCell.relatedTerrainCell.cachedHeight}");
 
                 blastPositions.Add(new Vector3(newHexPos.x, melDataCell.relatedTerrainCell.cachedHeight, newHexPos.z));
                 adjacentHexes.RemoveAt(randIdx);
@@ -43,7 +43,7 @@ namespace ConcreteJungle.Helper
             // Load the weapons we'll use in the blast
             List<AOEBlastDef> blastsForAttack = RandomizeBlastDefs(numBlasts);
 
-            Mod.Log.Debug?.Write($"Sending AddSequence message for ambush explosion with {blastsForAttack.Count} weapons and {blastPositions.Count} blasts");
+            Mod.Log.Debug?.Log($"Sending AddSequence message for ambush explosion with {blastsForAttack.Count} weapons and {blastPositions.Count} blasts");
             try
             {
                 ExplosionAmbushSequence ambushSequence = new ExplosionAmbushSequence(ModState.Combat, blastPositions, blastsForAttack, ModState.AmbushTeam);
@@ -52,7 +52,7 @@ namespace ConcreteJungle.Helper
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e, "Failed to create AES sequence due to error!");
+                Mod.Log.Error?.Log("Failed to create AES sequence due to error!", e);
             }
         }
 
@@ -64,12 +64,12 @@ namespace ConcreteJungle.Helper
             List<AOEBlastDef> shuffledAOEDefs = new List<AOEBlastDef>();
             shuffledAOEDefs.AddRange(ModState.ExplosionAmbushDefForContract.SpawnPool);
 
-            Mod.Log.Debug?.Write($"Shuffling AOEBlasts for explosive ambush");
+            Mod.Log.Debug?.Log($"Shuffling AOEBlasts for explosive ambush");
             for (int i = 0; i < count; i++)
             {
                 shuffledAOEDefs.Shuffle();
                 AOEBlastDef blastDef = shuffledAOEDefs[0];
-                Mod.Log.Debug?.Write($"  [{i}] = blastDef.label: {blastDef.FloatieTextKey}");
+                Mod.Log.Debug?.Log($"  [{i}] = blastDef.label: {blastDef.FloatieTextKey}");
                 randomizedBlasts.Add(blastDef);
             }
 

@@ -40,7 +40,7 @@ namespace ConcreteJungle.Sequence
         {
             base.OnAdded();
             this.SetState(InfantryAmbushSequenceState.Taunting);
-            Mod.Log.Debug?.Write($"Starting new SpawnAmbushSequence in state: {this.state}");
+            Mod.Log.Debug?.Log($"Starting new SpawnAmbushSequence in state: {this.state}");
         }
 
         public override void OnUpdate()
@@ -107,7 +107,7 @@ namespace ConcreteJungle.Sequence
                         }
                     }
 
-                    Mod.Log.Debug?.Write($"Ambush attack from actor: {CombatantUtils.Label(actor)}");
+                    Mod.Log.Debug?.Log($"Ambush attack from actor: {CombatantUtils.Label(actor)}");
                     AttackStackSequence attackSequence = new AttackStackSequence(actor, closestTarget, actor.CurrentPosition, actor.CurrentRotation,
                         selectedWeapons);
                     ModState.Combat.MessageCenter.PublishMessage(new AddSequenceToStackMessage(attackSequence));
@@ -124,13 +124,13 @@ namespace ConcreteJungle.Sequence
             switch (newState)
             {
                 case InfantryAmbushSequenceState.Taunting:
-                    Mod.Log.Debug?.Write("Actors are taunting targets");
+                    Mod.Log.Debug?.Log("Actors are taunting targets");
                     break;
                 case InfantryAmbushSequenceState.Attacking:
-                    Mod.Log.Debug?.Write("Actors are attacking targets");
+                    Mod.Log.Debug?.Log("Actors are attacking targets");
                     break;
                 case InfantryAmbushSequenceState.Finished:
-                    Mod.Log.Debug?.Write("Finished with SpawnAmbushSequence");
+                    Mod.Log.Debug?.Log("Finished with SpawnAmbushSequence");
                     base.ClearCamera();
                     return;
                 default:
@@ -143,11 +143,11 @@ namespace ConcreteJungle.Sequence
         {
             if (!hasTaunted)
             {
-                Mod.Log.Debug?.Write("Taunting player.");
+                Mod.Log.Debug?.Log("Taunting player.");
                 // Create a quip
                 Guid g = Guid.NewGuid();
                 QuipHelper.PlayQuip(ModState.Combat, g.ToString(), AttackingActors[0].team,
-                    "Infantry Ambush", Mod.Config.Quips.InfantryAmbush, this.timeToTaunt * 3f);
+                    "Infantry Ambush", Mod.LocalizedText.Quips.InfantryAmbush, this.timeToTaunt * 3f);
                 hasTaunted = true;
             }
         }

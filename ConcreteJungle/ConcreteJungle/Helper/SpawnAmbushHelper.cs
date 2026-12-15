@@ -33,13 +33,13 @@ namespace ConcreteJungle.Helper
             }
 
             int actorsToSpawn = Mod.Random.Next(minSpawns, maxSpawns);
-            Mod.Log.Debug?.Write($"Spawning {actorsToSpawn} actors as part of this ambush.");
+            Mod.Log.Debug?.Log($"Spawning {actorsToSpawn} actors as part of this ambush.");
 
             // Starting with the closest building, look through the buildings and determine how many locations can support a unit.
             List<BattleTech.Building> candidates = CandidateBuildingsHelper.ClosestCandidatesToPosition(ambushOrigin, Mod.Config.Ambush.SearchRadius);
             if (candidates.Count < minSpawns)
             {
-                Mod.Log.Debug?.Write($"Insufficient candidate buildings for a spawn ambush. Skipping.");
+                Mod.Log.Debug?.Log($"Insufficient candidate buildings for a spawn ambush. Skipping.");
                 return;
             }
 
@@ -55,7 +55,7 @@ namespace ConcreteJungle.Helper
                 if (actorsToSpawn == 0) break; // nothing more to do, end processing.
 
                 buildingsToLevel.Add(building);
-                Mod.Log.Debug?.Write($"Spawning actor(s) at building: {building.DistinctId()} with position: {building.CurrentPosition}");
+                Mod.Log.Debug?.Log($"Spawning actor(s) at building: {building.DistinctId()} with position: {building.CurrentPosition}");
 
                 if (ambushType == AmbushType.BattleArmor)
                     spawns.Add(SpawnAmbushMech(ModState.AmbushTeam, ambushLance, ambushOrigin, building.CurrentPosition, building.CurrentRotation, ModState.BattleArmorAmbushDefForContract.SpawnPool));
@@ -89,7 +89,7 @@ namespace ConcreteJungle.Helper
             if (ambushType == AmbushType.Mech && Mod.Config.MechAmbush.FreeAttackEnabled) applyAttacks = true;
             if (ambushType == AmbushType.Vehicle && Mod.Config.VehicleAmbush.FreeAttackEnabled) applyAttacks = true;
 
-            Mod.Log.Info?.Write($"Adding SpawnAmbushSequence for {spawns.Count} actors and {buildingsToLevel.Count} buildings to be leveled.");
+            Mod.Log.Info?.Log($"Adding SpawnAmbushSequence for {spawns.Count} actors and {buildingsToLevel.Count} buildings to be leveled.");
             try
             {
                 SpawnAmbushSequence ambushSequence = new SpawnAmbushSequence(ModState.Combat, ambushOrigin, spawns, buildingsToLevel, targets, applyAttacks);
@@ -97,7 +97,7 @@ namespace ConcreteJungle.Helper
             }
             catch (Exception e)
             {
-                Mod.Log.Error?.Write(e, "Failed to create AES sequence due to error!");
+                Mod.Log.Error?.Log("Failed to create AES sequence due to error!", e);
             }
         }
 
@@ -124,17 +124,17 @@ namespace ConcreteJungle.Helper
             Vehicle vehicle = ActorFactory.CreateVehicle(vehicleDef, pilotDef, team.EncounterTags, ModState.Combat, team.GetNextSupportUnitGuid(), "", null);
             vehicle.Init(spawnPos, spawnRotation.eulerAngles.y, true);
             vehicle.InitGameRep(null);
-            Mod.Log.Debug?.Write($"Spawned vehicle {CombatantUtils.Label(vehicle)} at position: {spawnPos}");
+            Mod.Log.Debug?.Log($"Spawned vehicle {CombatantUtils.Label(vehicle)} at position: {spawnPos}");
 
-            if (vehicle == null) Mod.Log.Error?.Write($"Failed to spawn vehicleDefId: {ambushDef.VehicleDefId} / pilotDefId: {ambushDef.PilotDefId} !");
+            if (vehicle == null) Mod.Log.Error?.Log($"Failed to spawn vehicleDefId: {ambushDef.VehicleDefId} / pilotDefId: {ambushDef.PilotDefId} !");
 
-            Mod.Log.Debug?.Write($" Spawned ambush vehicle, adding to team: {team} and lance: {ambushLance}");
+            Mod.Log.Debug?.Log($" Spawned ambush vehicle, adding to team: {team} and lance: {ambushLance}");
             team.AddUnit(vehicle);
             vehicle.AddToTeam(team);
             vehicle.AddToLance(ambushLance);
 
             vehicle.BehaviorTree = BehaviorTreeFactory.MakeBehaviorTree(ModState.Combat.BattleTechGame, vehicle, BehaviorTreeIDEnum.CoreAITree);
-            Mod.Log.Debug?.Write("Enabled vehicle behavior tree");
+            Mod.Log.Debug?.Log("Enabled vehicle behavior tree");
 
             UnitSpawnedMessage message = new UnitSpawnedMessage("CJ_VEHICLE", vehicle.GUID);
             ModState.Combat.MessageCenter.PublishMessage(message);
@@ -169,20 +169,20 @@ namespace ConcreteJungle.Helper
             Mech mech = ActorFactory.CreateMech(mechDef, pilotDef, team.EncounterTags, ModState.Combat, team.GetNextSupportUnitGuid(), "", null);
             mech.Init(spawnPos, spawnRotation.eulerAngles.y, true); // TODO: Fix to rotate towards the spawn position
             mech.InitGameRep(null);
-            Mod.Log.Debug?.Write($"Spawned mech {CombatantUtils.Label(mech)} at position: {spawnPos}");
+            Mod.Log.Debug?.Log($"Spawned mech {CombatantUtils.Label(mech)} at position: {spawnPos}");
 
-            if (mech == null) Mod.Log.Error?.Write($"Failed to spawn mechDefId: {ambushDef.MechDefId} / pilotDefId: {ambushDef.PilotDefId} !");
+            if (mech == null) Mod.Log.Error?.Log($"Failed to spawn mechDefId: {ambushDef.MechDefId} / pilotDefId: {ambushDef.PilotDefId} !");
 
-            Mod.Log.Debug?.Write($" Spawned ambush mech, adding to team: {team} and lance: {ambushLance}");
+            Mod.Log.Debug?.Log($" Spawned ambush mech, adding to team: {team} and lance: {ambushLance}");
             team.AddUnit(mech);
             mech.AddToTeam(team);
             mech.AddToLance(ambushLance);
 
             mech.BehaviorTree = BehaviorTreeFactory.MakeBehaviorTree(ModState.Combat.BattleTechGame, mech, BehaviorTreeIDEnum.CoreAITree);
-            Mod.Log.Debug?.Write("Enabled mech behavior tree");
+            Mod.Log.Debug?.Log("Enabled mech behavior tree");
 
             mech.PlaceFarAwayFromMap();
-            Mod.Log.Debug?.Write("Unit spawned far away from map");
+            Mod.Log.Debug?.Log("Unit spawned far away from map");
 
             UnitSpawnedMessage message = new UnitSpawnedMessage("CJ_MECH", mech.GUID);
             ModState.Combat.MessageCenter.PublishMessage(message);
@@ -224,12 +224,12 @@ namespace ConcreteJungle.Helper
             MapTerrainDataCell mapTerrainDataCell4 = ModState.Combat.MapMetaData.mapTerrainDataCells[index.Z + 1, index.X + 1];
 
             // Log terrain heights for each cell
-            Mod.Log.Debug?.Write($"Height calculation for position {worldPos}:");
-            Mod.Log.Debug?.Write($"  Cell [{index.Z},{index.X}] - terrainHeight: {mapTerrainDataCell.terrainHeight:F2}, cachedHeight: {mapTerrainDataCell.cachedHeight:F2}");
-            Mod.Log.Debug?.Write($"  Cell [{index.Z},{index.X + 1}] - terrainHeight: {mapTerrainDataCell2.terrainHeight:F2}, cachedHeight: {mapTerrainDataCell2.cachedHeight:F2}");
-            Mod.Log.Debug?.Write($"  Cell [{index.Z + 1},{index.X}] - terrainHeight: {mapTerrainDataCell3.terrainHeight:F2}, cachedHeight: {mapTerrainDataCell3.cachedHeight:F2}");
-            Mod.Log.Debug?.Write($"  Cell [{index.Z + 1},{index.X + 1}] - terrainHeight: {mapTerrainDataCell4.terrainHeight:F2}, cachedHeight: {mapTerrainDataCell4.cachedHeight:F2}");
-            Mod.Log.Debug?.Write($"  terrainOnly parameter: {terrainOnly}");
+            Mod.Log.Debug?.Log($"Height calculation for position {worldPos}:");
+            Mod.Log.Debug?.Log($"  Cell [{index.Z},{index.X}] - terrainHeight: {mapTerrainDataCell.terrainHeight:F2}, cachedHeight: {mapTerrainDataCell.cachedHeight:F2}");
+            Mod.Log.Debug?.Log($"  Cell [{index.Z},{index.X + 1}] - terrainHeight: {mapTerrainDataCell2.terrainHeight:F2}, cachedHeight: {mapTerrainDataCell2.cachedHeight:F2}");
+            Mod.Log.Debug?.Log($"  Cell [{index.Z + 1},{index.X}] - terrainHeight: {mapTerrainDataCell3.terrainHeight:F2}, cachedHeight: {mapTerrainDataCell3.cachedHeight:F2}");
+            Mod.Log.Debug?.Log($"  Cell [{index.Z + 1},{index.X + 1}] - terrainHeight: {mapTerrainDataCell4.terrainHeight:F2}, cachedHeight: {mapTerrainDataCell4.cachedHeight:F2}");
+            Mod.Log.Debug?.Log($"  terrainOnly parameter: {terrainOnly}");
 
             // Calculate interpolation factors (same as GetLerpedHeightAt)
             Vector3 worldPos2 = ModState.Combat.MapMetaData.getWorldPos(index);
@@ -243,9 +243,9 @@ namespace ConcreteJungle.Helper
                                 terrainOnly ? mapTerrainDataCell4.terrainHeight : mapTerrainDataCell4.cachedHeight, t);
             float finalHeight = Mathf.Lerp(a, b, t2);
 
-            Mod.Log.Debug?.Write($"  Interpolation factors - t: {t:F3}, t2: {t2:F3}");
-            Mod.Log.Debug?.Write($"  Intermediate values - a: {a:F2}, b: {b:F2}");
-            Mod.Log.Debug?.Write($"  Final calculated height: {finalHeight:F2}");
+            Mod.Log.Debug?.Log($"  Interpolation factors - t: {t:F3}, t2: {t2:F3}");
+            Mod.Log.Debug?.Log($"  Intermediate values - a: {a:F2}, b: {b:F2}");
+            Mod.Log.Debug?.Log($"  Final calculated height: {finalHeight:F2}");
 
             return finalHeight;
         }

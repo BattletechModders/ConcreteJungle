@@ -1,7 +1,9 @@
 ﻿using IRBTModUtils.Logging;
+using ModTek.Public;
 using Newtonsoft.Json;
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Reflection;
 
 namespace ConcreteJungle
@@ -11,51 +13,55 @@ namespace ConcreteJungle
     {
 
         public const string HarmonyPackage = "us.frostraptor.ConcreteJungle";
-        public const string LogName = "concrete_jungle";
-        public const string LogLabel = "CJUNGLE";
 
-        public static DeferringLogger Log;
+        public static NullableLogger Log = NullableLogger.GetLogger("ConcreteJungle", NullableLogger.TraceLogLevel);
         public static string ModDir;
         public static ModConfig Config;
+        internal static ModText LocalizedText;
 
-        public static readonly Random Random = new Random();
+        public static readonly Random Random = new();
 
         public static void Init(string modDirectory, string settingsJSON)
         {
             ModDir = modDirectory;
+            Log.Debug?.Log($"ModDir is:{modDirectory}");
 
-            Exception settingsE = null;
             try
             {
-                Mod.Config = JsonConvert.DeserializeObject<ModConfig>(settingsJSON);
+                string settingsFile = Path.Combine(modDirectory, "settings.json");
+                using StreamReader reader = new(settingsFile);
+                string settingsText = reader.ReadToEnd();
+                Mod.Config = JsonConvert.DeserializeObject<ModConfig>(settingsText);
             }
             catch (Exception e)
             {
-                settingsE = e;
                 Mod.Config = new ModConfig();
+                Log.Warning?.Log($"Failed to read settings file!", e);
             }
-
-            Log = new DeferringLogger(modDirectory, LogName, LogLabel, Config.Debug, Config.Trace);
 
             Assembly asm = Assembly.GetExecutingAssembly();
             FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(asm.Location);
-            Log.Info?.Write($"Assembly version: {fvi.FileVersion}");
+            Log.Info?.Log($"Assembly version: {fvi.FileVersion}");
 
             // Initialize the mod settings
             Mod.Config.Init();
-
-            Log.Debug?.Write($"ModDir is:{modDirectory}");
-            Log.Debug?.Write($"mod.json settings are:({settingsJSON})");
             Mod.Config.LogConfig();
 
-            if (settingsE != null)
+            // Read localization
+            string localizationPath = Path.Combine(modDirectory, "./localized_text.json");
+            try
             {
-                Log.Info?.Write($"ERROR reading settings file! Error was: {settingsE}");
+                string jsonS = File.ReadAllText(localizationPath);
+                Mod.LocalizedText = JsonConvert.DeserializeObject<ModText>(jsonS);
+                Mod.Log.Info?.Log("Successfully read mod localization files.");
             }
-            else
+            catch (Exception e)
             {
-                Log.Info?.Write($"INFO: No errors reading settings file.");
+                Mod.LocalizedText = new ModText();
+                Mod.Log.Error?.Log($"Failed to read localizations from: {localizationPath} due to error!", e);
             }
+            Mod.LocalizedText.InitUnset();
+            Mod.LocalizedText.LogConfig();
 
             // Initialize modules
             Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly(), HarmonyPackage);

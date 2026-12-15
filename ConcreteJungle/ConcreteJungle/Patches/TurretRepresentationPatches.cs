@@ -19,8 +19,8 @@ namespace ConcreteJungle.Patches
                     return;
                 }
 
-                string localText = new Text(Mod.Config.LocalizedText[ModConfig.FT_Turret_Death], new object[] { __instance.parentActor.DisplayName }).ToString();
-                FloatieMessage message = new FloatieMessage(__instance.parentCombatant.GUID, __instance.parentCombatant.GUID, localText, FloatieMessage.MessageNature.Death);
+                string localText = new Text(Mod.LocalizedText.Labels[ModText.FT_Turret_Death], [__instance.parentActor.DisplayName]).ToString();
+                FloatieMessage message = new(__instance.parentCombatant.GUID, __instance.parentCombatant.GUID, localText, FloatieMessage.MessageNature.Death);
                 __instance.parentCombatant.Combat.MessageCenter.PublishMessage(message);
 
                 __runOriginal = false;

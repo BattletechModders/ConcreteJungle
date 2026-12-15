@@ -30,19 +30,19 @@ namespace ConcreteJungle.Sequence
             this.AmbushTeam = team;
             this.AmbushPositions = new Stack<Vector3>(ambushOrigins);
             this.AmbushBlasts = new Stack<AOEBlastDef>(ambushBlasts);
-            Mod.Log.Debug?.Write($"Positions count: {AmbushPositions.Count}  blasts count: {AmbushBlasts.Count}");
+            Mod.Log.Debug?.Log($"Positions count: {AmbushPositions.Count}  blasts count: {AmbushBlasts.Count}");
         }
 
         public override void OnAdded()
         {
             base.OnAdded();
-            Mod.Log.Debug?.Write("Starting new AmbushExplosionSequence.");
+            Mod.Log.Debug?.Log("Starting new AmbushExplosionSequence.");
             this.SetState(AmbushExplosionSequenceState.Taunting);
         }
 
         public override void OnUpdate()
         {
-            Mod.Log.Trace?.Write($"Updating AmbushExplosionSequence in state: {this.state}");
+            Mod.Log.Trace?.Log($"Updating AmbushExplosionSequence in state: {this.state}");
             base.OnUpdate();
             this.timeInCurrentState += Time.deltaTime;
             switch (this.state)
@@ -80,10 +80,10 @@ namespace ConcreteJungle.Sequence
             switch (newState)
             {
                 case AmbushExplosionSequenceState.Attacking:
-                    Mod.Log.Debug?.Write("Invoking CAC for blast effects");
+                    Mod.Log.Debug?.Log("Invoking CAC for blast effects");
                     break;
                 case AmbushExplosionSequenceState.Finished:
-                    Mod.Log.Debug?.Write("Finished with AmbushExplosionSequence");
+                    Mod.Log.Debug?.Log("Finished with AmbushExplosionSequence");
                     base.ClearCamera();
                     return;
                 default:
@@ -99,7 +99,7 @@ namespace ConcreteJungle.Sequence
                 // Create a quip
                 Guid g = Guid.NewGuid();
                 QuipHelper.PlayQuip(ModState.Combat, g.ToString(),
-                    this.AmbushTeam, "IED Ambush", Mod.Config.Quips.ExplosiveAmbush, this.timeToTaunt);
+                    this.AmbushTeam, "IED Ambush", Mod.LocalizedText.Quips.ExplosiveAmbush, this.timeToTaunt);
                 hasTaunted = true;
             }
         }
@@ -112,15 +112,15 @@ namespace ConcreteJungle.Sequence
             {
                 Vector3 blastOrigin = this.AmbushPositions.Pop();
                 AOEBlastDef blastDef = this.AmbushBlasts.Pop();
-                Mod.Log.Info?.Write($"Spawning blast at position: {blastOrigin} that does {blastDef.Damage} damage, {blastDef.Heat} heat, and {blastDef.Stability} stability.");
+                Mod.Log.Info?.Log($"Spawning blast at position: {blastOrigin} that does {blastDef.Damage} damage, {blastDef.Heat} heat, and {blastDef.Stability} stability.");
 
                 // Publish the floatie first
-                string floatieText = new Text(Mod.Config.LocalizedText[blastDef.FloatieTextKey]).ToString();
+                string floatieText = new Text(Mod.LocalizedText.Labels[blastDef.FloatieTextKey]).ToString();
                 ModState.Combat.MessageCenter.PublishMessage(
                     new FloatieMessage(null, null, floatieText, 16.0f, FloatieMessage.MessageNature.CriticalHit,
                     blastOrigin.x, blastOrigin.y, blastOrigin.z)
                     );
-                Mod.Log.Debug?.Write($"Sent floatie with text: '{floatieText}'");
+                Mod.Log.Debug?.Log($"Sent floatie with text: '{floatieText}'");
 
                 // Now do the CAC explosion
                 ExplosionAPIHelper.AoEExplode(
@@ -129,7 +129,7 @@ namespace ConcreteJungle.Sequence
                     new List<EffectData>(), false,
                     blastDef.FireRadius, blastDef.FireStrength, blastDef.FireChance, blastDef.FireDurationNoForest,
                     string.Empty, Vector3.zero, string.Empty, 0, 0);
-                Mod.Log.Debug?.Write($"Asked CAC for AoE explosion");
+                Mod.Log.Debug?.Log($"Asked CAC for AoE explosion");
 
                 this.timeSinceLastExplosion = 0f;
             }
