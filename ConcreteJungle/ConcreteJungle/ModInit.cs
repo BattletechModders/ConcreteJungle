@@ -21,7 +21,7 @@ namespace ConcreteJungle
 
         public static readonly Random Random = new();
 
-        public static void Init(string modDirectory, string settingsJSON)
+        public static void Init(string modDirectory)
         {
             ModDir = modDirectory;
             Log.Debug?.Log($"ModDir is:{modDirectory}");
